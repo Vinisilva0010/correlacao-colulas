@@ -1,26 +1,95 @@
 "use client";
 
 import { useState } from "react";
+import Papa from "papaparse";
 import { FileDropzone } from "@/components/FileDropzone";
 import { ControlPanel } from "@/components/ControlPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+
+type DataRow = { [key: string]: string | number };
 
 export default function Home() {
-  const [file, setFile] = useState<File | null>(null);
+  const [data, setData] = useState<DataRow[] | null>(null);
+  const [numericColumns, setNumericColumns] = useState<string[]>([]);
+  const [selectedVar1, setSelectedVar1] = useState<string | null>(null);
+  const [selectedVar2, setSelectedVar2] = useState<string | null>(null);
 
-  const handleFileAccepted = (acceptedFile: File) => {
-    // Here you would typically process the CSV file.
-    // For this static version, we just set the file to trigger the UI change.
-    setFile(acceptedFile);
+  const { toast } = useToast();
+
+  const handleDataLoaded = (file: File) => {
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        const parsedData = results.data as DataRow[];
+        if (parsedData.length === 0) {
+          toast({
+            title: "Arquivo Vazio ou Inválido",
+            description: "O arquivo CSV parece estar vazio ou mal formatado.",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const headers = Object.keys(parsedData[0]);
+        const numericCols = headers.filter((header) =>
+          parsedData.every(
+            (row) => !isNaN(Number(row[header])) && row[header] !== ""
+          )
+        );
+
+        if (numericCols.length < 2) {
+          toast({
+            title: "Dados Insuficientes",
+            description:
+              "O arquivo CSV precisa de pelo menos duas colunas numéricas para a análise de correlação.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        // Convert numeric columns from string to number
+        const processedData = parsedData.map(row => {
+          const newRow = {...row};
+          numericCols.forEach(col => {
+            newRow[col] = Number(newRow[col]);
+          });
+          return newRow;
+        });
+
+
+        setData(processedData);
+        setNumericColumns(numericCols);
+        setSelectedVar1(null);
+        setSelectedVar2(null);
+      },
+      error: (error) => {
+        toast({
+          title: "Erro ao Analisar o Arquivo",
+          description: error.message,
+          variant: "destructive",
+        });
+      },
+    });
   };
 
-  if (!file) {
-    return <FileDropzone onFileAccepted={handleFileAccepted} />;
+  if (!data) {
+    return <FileDropzone onDataLoaded={handleDataLoaded} />;
   }
 
   return (
     <div className="flex h-screen bg-background">
-      <ControlPanel />
+      <ControlPanel
+        numericColumns={numericColumns}
+        selectedVar1={selectedVar1}
+        selectedVar2={selectedVar2}
+        onVar1Change={setSelectedVar1}
+        onVar2Change={setSelectedVar2}
+        onCalculate={() => {
+          /* Logic will be added in the next part */
+        }}
+      />
       <main className="flex-1 p-8 overflow-y-auto">
         <div className="flex flex-col gap-8 max-w-7xl mx-auto">
           <Card className="shadow-md">
@@ -30,9 +99,9 @@ export default function Home() {
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center py-8">
-              <p className="text-7xl font-bold text-primary">+0.85</p>
+              <p className="text-7xl font-bold text-primary">--</p>
               <p className="mt-4 text-lg text-muted-foreground font-medium">
-                Correlação Positiva Forte
+                Aguardando cálculo
               </p>
             </CardContent>
           </Card>

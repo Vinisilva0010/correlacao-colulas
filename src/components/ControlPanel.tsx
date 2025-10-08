@@ -9,7 +9,23 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 
-export function ControlPanel() {
+interface ControlPanelProps {
+  numericColumns: string[];
+  selectedVar1: string | null;
+  selectedVar2: string | null;
+  onVar1Change: (value: string) => void;
+  onVar2Change: (value: string) => void;
+  onCalculate: () => void;
+}
+
+export function ControlPanel({
+  numericColumns,
+  selectedVar1,
+  selectedVar2,
+  onVar1Change,
+  onVar2Change,
+  onCalculate,
+}: ControlPanelProps) {
   return (
     <aside className="w-96 bg-card p-6 h-full border-r shrink-0">
       <div className="space-y-8">
@@ -20,37 +36,37 @@ export function ControlPanel() {
           <div className="space-y-6">
             <div className="grid gap-2">
               <Label htmlFor="var1">Variável 1 (Eixo X)</Label>
-              <Select>
+              <Select
+                value={selectedVar1 ?? undefined}
+                onValueChange={onVar1Change}
+              >
                 <SelectTrigger id="var1">
                   <SelectValue placeholder="Selecione uma variável" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="custo_marketing">custo_marketing</SelectItem>
-                  <SelectItem value="numero_de_visitantes">
-                    numero_de_visitantes
-                  </SelectItem>
-                  <SelectItem value="taxa_de_conversao">
-                    taxa_de_conversao
-                  </SelectItem>
-                  <SelectItem value="receita_mensal">receita_mensal</SelectItem>
+                  {numericColumns.map((col) => (
+                    <SelectItem key={col} value={col}>
+                      {col}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="var2">Variável 2 (Eixo Y)</Label>
-              <Select>
+              <Select
+                value={selectedVar2 ?? undefined}
+                onValueChange={onVar2Change}
+              >
                 <SelectTrigger id="var2">
                   <SelectValue placeholder="Selecione uma variável" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="custo_marketing">custo_marketing</SelectItem>
-                  <SelectItem value="numero_de_visitantes">
-                    numero_de_visitantes
-                  </SelectItem>
-                  <SelectItem value="taxa_de_conversao">
-                    taxa_de_conversao
-                  </SelectItem>
-                  <SelectItem value="receita_mensal">receita_mensal</SelectItem>
+                  {numericColumns.map((col) => (
+                    <SelectItem key={col} value={col}>
+                      {col}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -66,6 +82,8 @@ export function ControlPanel() {
           <Button
             size="lg"
             className="w-full bg-accent text-accent-foreground hover:bg-accent/90 shadow-sm"
+            onClick={onCalculate}
+            disabled={!selectedVar1 || !selectedVar2}
           >
             Calcular Correlação
           </Button>

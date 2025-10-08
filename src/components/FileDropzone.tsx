@@ -6,28 +6,31 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 
 interface FileDropzoneProps {
-  onFileAccepted: (file: File) => void;
+  onDataLoaded: (file: File) => void;
 }
 
 export const FileDropzone: React.FC<FileDropzoneProps> = ({
-  onFileAccepted,
+  onDataLoaded,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const handleFile = (file: File) => {
+    if (file.type === "text/csv" || file.name.endsWith(".csv")) {
+      onDataLoaded(file);
+    } else {
+      toast({
+        title: "Tipo de arquivo inválido",
+        description: "Por favor, envie um arquivo CSV.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
-      const file = event.target.files[0];
-      if (file.type === "text/csv") {
-        onFileAccepted(file);
-      } else {
-        toast({
-          title: "Tipo de arquivo inválido",
-          description: "Por favor, envie um arquivo CSV.",
-          variant: "destructive",
-        });
-      }
+      handleFile(event.target.files[0]);
     }
   };
 
@@ -54,16 +57,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
     setIsDragging(false);
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-      if (file.type === "text/csv") {
-        onFileAccepted(file);
-      } else {
-        toast({
-          title: "Tipo de arquivo inválido",
-          description: "Por favor, envie um arquivo CSV.",
-          variant: "destructive",
-        });
-      }
+      handleFile(e.dataTransfer.files[0]);
       e.dataTransfer.clearData();
     }
   };
