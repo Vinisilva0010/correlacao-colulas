@@ -6,14 +6,32 @@ import { FileDropzone } from "@/components/FileDropzone";
 import { ControlPanel } from "@/components/ControlPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import {
+  calculateCorrelation,
+  CorrelationResult,
+} from "@/lib/statistics";
+import {
+  ScatterChart,
+  Scatter,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Label,
+} from "recharts";
 
 type DataRow = { [key: string]: string | number };
+type ScatterDataPoint = { x: number; y: number };
 
 export default function Home() {
   const [data, setData] = useState<DataRow[] | null>(null);
   const [numericColumns, setNumericColumns] = useState<string[]>([]);
   const [selectedVar1, setSelectedVar1] = useState<string | null>(null);
   const [selectedVar2, setSelectedVar2] = useState<string | null>(null);
+  const [correlationResult, setCorrelationResult] =
+    useState<CorrelationResult | null>(null);
+  const [scatterData, setScatterData] = useState<ScatterDataPoint[]>([]);
 
   const { toast } = useToast();
 
@@ -48,21 +66,21 @@ export default function Home() {
           });
           return;
         }
-        
-        // Convert numeric columns from string to number
-        const processedData = parsedData.map(row => {
-          const newRow = {...row};
-          numericCols.forEach(col => {
+
+        const processedData = parsedData.map((row) => {
+          const newRow = { ...row };
+          numericCols.forEach((col) => {
             newRow[col] = Number(newRow[col]);
           });
           return newRow;
         });
 
-
         setData(processedData);
         setNumericColumns(numericCols);
         setSelectedVar1(null);
         setSelectedVar2(null);
+        setCorrelationResult(null);
+        setScatterData([]);
       },
       error: (error) => {
         toast({
@@ -72,6 +90,31 @@ export default function Home() {
         });
       },
     });
+  };
+
+  const handleCalculate = () => {
+    if (!data || !selectedVar1 || !selectedVar2) return;
+
+    const var1Data = data.map((row) => row[selectedVar1]);
+    const var2Data = data.map((row) => row[selectedVar2]);
+
+    const result = calculateCorrelation(var1Data, var2Data);
+    setCorrelationResult(result);
+    
+    if (result) {
+        const newScatterData = data.map(row => ({
+            x: Number(row[selectedVar1]),
+            y: Number(row[selectedVar2])
+        }));
+        setScatterData(newScatterData);
+    } else {
+        setScatterData([]);
+         toast({
+            title: "Erro no Cálculo",
+            description: "Não foi possível calcular a correlação. Verifique se as colunas contêm dados numéricos válidos.",
+            variant: "destructive",
+          });
+    }
   };
 
   if (!data) {
@@ -86,30 +129,59 @@ export default function Home() {
         selectedVar2={selectedVar2}
         onVar1Change={setSelectedVar1}
         onVar2Change={setSelectedVar2}
-        onCalculate={() => {
-          /* Logic will be added in the next part */
-        }}
+        onCalculate={handleCalculate}
       />
       <main className="flex-1 p-8 overflow-y-auto">
         <div className="flex flex-col gap-8 max-w-7xl mx-auto">
           <Card className="shadow-md">
             <CardHeader>
               <CardTitle className="text-xl font-semibold text-foreground">
-                Coeficiente de Correlação
+                Coeficiente de Correlação de Pearson (r)
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center py-8">
-              <p className="text-7xl font-bold text-primary">--</p>
-              <p className="mt-4 text-lg text-muted-foreground font-medium">
-                Aguardando cálculo
-              </p>
+              {correlationResult ? (
+                <>
+                  <p className="text-7xl font-bold text-primary">
+                    {correlationResult.coefficient.toFixed(4)}
+                  </p>
+                  <p className="mt-4 text-lg text-muted-foreground font-medium">
+                    {correlationResult.interpretation}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-7xl font-bold text-primary">--</p>
+                  <p className="mt-4 text-lg text-muted-foreground font-medium">
+                    Aguardando cálculo
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
 
-          <div className="h-[60vh] border-2 border-dashed border-border rounded-xl flex items-center justify-center bg-card/50">
-            <p className="text-muted-foreground text-lg">
-              O Gráfico de Dispersão (Scatter Plot) aparecerá aqui.
-            </p>
+          <div className="h-[60vh] bg-card p-4 rounded-xl border">
+            {scatterData.length > 0 && selectedVar1 && selectedVar2 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                    <ScatterChart margin={{ top: 20, right: 20, bottom: 40, left: 40 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis type="number" dataKey="x" name={selectedVar1} domain={['dataMin', 'dataMax']}>
+                             <Label value={selectedVar1} offset={-25} position="insideBottom" />
+                        </XAxis>
+                        <YAxis type="number" dataKey="y" name={selectedVar2} domain={['dataMin', 'dataMax']}>
+                            <Label value={selectedVar2} angle={-90} position="insideLeft" style={{ textAnchor: 'middle' }} />
+                        </YAxis>
+                        <Tooltip cursor={{ strokeDasharray: '3 3' }} />
+                        <Scatter name="Pontos" data={scatterData} fill="hsl(var(--primary))" />
+                    </ScatterChart>
+                </ResponsiveContainer>
+            ) : (
+                 <div className="h-full w-full border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-card/50">
+                    <p className="text-muted-foreground text-lg">
+                    O Gráfico de Dispersão (Scatter Plot) aparecerá aqui.
+                    </p>
+                </div>
+            )}
           </div>
         </div>
       </main>
