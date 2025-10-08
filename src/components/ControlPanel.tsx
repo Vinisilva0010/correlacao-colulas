@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
+import { Terminal } from "lucide-react";
 
 interface ControlPanelProps {
   numericColumns: string[];
@@ -27,43 +28,48 @@ export function ControlPanel({
   onCalculate,
 }: ControlPanelProps) {
   return (
-    <aside className="w-96 bg-card p-6 h-full border-r shrink-0">
-      <div className="space-y-8">
+    <aside className="w-96 bg-background p-6 h-full border-r border-primary/20 flex flex-col font-body">
+      <div className="flex items-center gap-3 mb-10">
+        <Terminal className="w-8 h-8 text-accent"/>
+        <h1 className="text-3xl font-code text-foreground">zanvexis</h1>
+      </div>
+      
+      <div className="space-y-8 flex-grow">
         <div>
-          <h3 className="text-lg font-semibold mb-6 text-foreground">
-            Passo 1: Selecione as Variáveis
+          <h3 className="text-xl font-code mb-6 text-primary">
+            [Passo 1]: Selecione as Variáveis
           </h3>
           <div className="space-y-6">
-            <div className="grid gap-2">
-              <Label htmlFor="var1">Variável 1 (Eixo X)</Label>
+            <div className="grid gap-3">
+              <Label htmlFor="var1" className="text-lg font-code">Variável 1 (Eixo X)</Label>
               <Select
                 value={selectedVar1 ?? undefined}
                 onValueChange={onVar1Change}
               >
-                <SelectTrigger id="var1">
+                <SelectTrigger id="var1" className="font-code text-base">
                   <SelectValue placeholder="Selecione uma variável" />
                 </SelectTrigger>
                 <SelectContent>
                   {numericColumns.map((col) => (
-                    <SelectItem key={col} value={col}>
+                    <SelectItem key={col} value={col} className="font-code text-base">
                       {col}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="var2">Variável 2 (Eixo Y)</Label>
+            <div className="grid gap-3">
+              <Label htmlFor="var2" className="text-lg font-code">Variável 2 (Eixo Y)</Label>
               <Select
                 value={selectedVar2 ?? undefined}
                 onValueChange={onVar2Change}
               >
-                <SelectTrigger id="var2">
+                <SelectTrigger id="var2" className="font-code text-base">
                   <SelectValue placeholder="Selecione uma variável" />
                 </SelectTrigger>
                 <SelectContent>
                   {numericColumns.map((col) => (
-                    <SelectItem key={col} value={col}>
+                    <SelectItem key={col} value={col} className="font-code text-base">
                       {col}
                     </SelectItem>
                   ))}
@@ -73,19 +79,19 @@ export function ControlPanel({
           </div>
         </div>
 
-        <Separator />
+        <Separator className="bg-primary/20"/>
 
         <div>
-          <h3 className="text-lg font-semibold mb-4 text-foreground">
-            Passo 2: Analisar Correlação
+          <h3 className="text-xl font-code mb-4 text-primary">
+            [Passo 2]: Analisar Correlação
           </h3>
           <Button
             size="lg"
-            className="w-full bg-accent text-accent-foreground hover:bg-accent/90 shadow-sm"
+            className="w-full bg-accent text-accent-foreground hover:bg-accent/80 shadow-lg shadow-accent/20 font-code text-lg tracking-wider"
             onClick={onCalculate}
             disabled={!selectedVar1 || !selectedVar2}
           >
-            Calcular Correlação
+            &gt; CALCULAR_
           </Button>
         </div>
       </div>

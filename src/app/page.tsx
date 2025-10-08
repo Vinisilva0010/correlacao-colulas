@@ -122,7 +122,7 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-background font-body">
       <ControlPanel
         numericColumns={numericColumns}
         selectedVar1={selectedVar1}
@@ -133,52 +133,52 @@ export default function Home() {
       />
       <main className="flex-1 p-8 overflow-y-auto">
         <div className="flex flex-col gap-8 max-w-7xl mx-auto">
-          <Card className="shadow-md">
+          <Card className="shadow-lg border-primary/20">
             <CardHeader>
-              <CardTitle className="text-xl font-semibold text-foreground">
+              <CardTitle className="text-2xl font-code text-primary">
                 Coeficiente de Correlação de Pearson (r)
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center py-8">
               {correlationResult ? (
                 <>
-                  <p className="text-7xl font-bold text-primary">
+                  <p className="text-8xl font-code text-accent">
                     {correlationResult.coefficient.toFixed(4)}
                   </p>
-                  <p className="mt-4 text-lg text-muted-foreground font-medium">
+                  <p className="mt-4 text-2xl text-muted-foreground font-code">
                     {correlationResult.interpretation}
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-7xl font-bold text-primary">--</p>
-                  <p className="mt-4 text-lg text-muted-foreground font-medium">
-                    Aguardando cálculo
+                  <p className="text-8xl font-code text-primary/50">--</p>
+                  <p className="mt-4 text-2xl text-muted-foreground font-code">
+                    Aguardando cálculo...
                   </p>
                 </>
               )}
             </CardContent>
           </Card>
 
-          <div className="h-[60vh] bg-card p-4 rounded-xl border">
+          <div className="h-[60vh] bg-card/50 p-4 rounded-xl border-2 border-dashed border-primary/20">
             {scatterData.length > 0 && selectedVar1 && selectedVar2 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                    <ScatterChart margin={{ top: 20, right: 20, bottom: 40, left: 40 }}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis type="number" dataKey="x" name={selectedVar1} domain={['dataMin', 'dataMax']}>
-                             <Label value={selectedVar1} offset={-25} position="insideBottom" />
+                    <ScatterChart margin={{ top: 20, right: 30, bottom: 50, left: 50 }}>
+                        <CartesianGrid strokeDasharray="1 1" stroke="hsl(var(--primary) / 0.1)" />
+                        <XAxis type="number" dataKey="x" name={selectedVar1} domain={['dataMin', 'dataMax']} tick={{ fill: 'hsl(var(--foreground))', fontFamily: 'VT323' }} tickLine={{ stroke: 'hsl(var(--primary))' }} axisLine={{ stroke: 'hsl(var(--primary))' }}>
+                             <Label value={selectedVar1} offset={-35} position="insideBottom" fill="hsl(var(--foreground))" className="font-code text-lg" />
                         </XAxis>
-                        <YAxis type="number" dataKey="y" name={selectedVar2} domain={['dataMin', 'dataMax']}>
-                            <Label value={selectedVar2} angle={-90} position="insideLeft" style={{ textAnchor: 'middle' }} />
+                        <YAxis type="number" dataKey="y" name={selectedVar2} domain={['dataMin', 'dataMax']} tick={{ fill: 'hsl(var(--foreground))', fontFamily: 'VT323' }} tickLine={{ stroke: 'hsl(var(--primary))' }} axisLine={{ stroke: 'hsl(var(--primary))' }}>
+                            <Label value={selectedVar2} angle={-90} position="insideLeft" style={{ textAnchor: 'middle' }} fill="hsl(var(--foreground))" className="font-code text-lg" />
                         </YAxis>
-                        <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                        <Scatter name="Pontos" data={scatterData} fill="hsl(var(--primary))" />
+                        <Tooltip cursor={{ strokeDasharray: '3 3', stroke: 'hsl(var(--accent))' }} contentStyle={{ backgroundColor: 'hsl(var(--background) / 0.9)', border: '1px solid hsl(var(--border))', fontFamily: 'VT323', color: 'hsl(var(--foreground))' }} />
+                        <Scatter name="Pontos" data={scatterData} fill="hsl(var(--accent))" />
                     </ScatterChart>
                 </ResponsiveContainer>
             ) : (
-                 <div className="h-full w-full border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-card/50">
-                    <p className="text-muted-foreground text-lg">
-                    O Gráfico de Dispersão (Scatter Plot) aparecerá aqui.
+                 <div className="h-full w-full flex items-center justify-center">
+                    <p className="text-muted-foreground text-2xl font-code">
+                      O Gráfico de Dispersão aparecerá aqui.
                     </p>
                 </div>
             )}
